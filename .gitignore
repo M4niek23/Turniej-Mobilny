@@ -1,0 +1,53 @@
+# Pliki budowania Gradle i Android
+*.iml
+.gradle/
+build/
+app/build/
+captures/
+.cxx/
+.externalNativeBuild/
+
+# Lokalna konfiguracja środowiska (ścieżka do SDK)
+local.properties
+
+# Klucze podpisywania, certyfikaty i pliki z hasłami/sekretami
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+secrets.properties
+apikey.properties
+.env
+.env.*
+google-services.json
+
+# Android Studio / IntelliJ IDEA
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/caches/
+.idea/shelf/
+.idea/libraries/
+.idea/deploymentTargetDropDown.xml
+.idea/deploymentTargetSelector.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+.idea/render.experimental.xml
+.idea/*.iml
+.navigation/
+
+# Zbudowane paczki i logi
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+*.log
+*.hprof
+
+# Pliki systemowe (Windows / Linux / macOS)
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
