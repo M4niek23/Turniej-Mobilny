@@ -1,6 +1,6 @@
 # Turniej mobilny
 
-Natywna aplikajca do zarządzania amatorskimi turniejami sportowymi
+Natywna aplikacja do zarządzania amatorskimi turniejami sportowymi
 
 ## 1. Środowisko i technologia
 
