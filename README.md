@@ -1,4 +1,4 @@
-# Turniel mobilny
+# Turniej mobilny
 
 Natywna aplikajca do zarządzania amatorskimi turniejami sportowymi
 
