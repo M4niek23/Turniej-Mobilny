@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Turniej Mobilny</string>
+    <string name="menu_tournaments">Turnieje</string>
+    <string name="menu_teams">Drużyny</string>
+    <string name="menu_matches">Mecze</string>
+    <string name="menu_settings">Ustawienia</string>
 </resources>
