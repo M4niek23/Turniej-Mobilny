@@ -6,6 +6,8 @@ import androidx.fragment.app.Fragment
 import com.example.turniejmobilny.databinding.ActivityMainBinding
 import com.example.turniejmobilny.ui.PlaceholderFragment
 import com.example.turniejmobilny.ui.settings.SettingsFragment
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : AppCompatActivity() {
 
@@ -15,6 +17,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.fragmentContainer) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
+            insets
+        }
 
         setupBottomNavigation()
 
