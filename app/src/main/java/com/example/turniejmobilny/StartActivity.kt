@@ -1,0 +1,22 @@
+package com.example.turniejmobilny
+
+import androidx.appcompat.app.AppCompatActivity
+import com.example.turniejmobilny.databinding.ActivityStartBinding
+import android.os.Bundle
+import android.content.Intent
+
+class StartActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityStartBinding
+
+    override fun onCreate(savedInstantState: Bundle?){
+        super.onCreate(savedInstantState)
+        binding = ActivityStartBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        binding.btnStart.setOnClickListener {
+            startActivity(Intent(this, MainActivity::class.java))
+            finish()
+        }
+    }
+
+}
