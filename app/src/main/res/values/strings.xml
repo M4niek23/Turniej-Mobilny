@@ -1,9 +1,18 @@
 <resources>
+    <!-- Główne zasoby -->
     <string name="app_name">Turniej Mobilny</string>
     <string name="menu_tournaments">Turnieje</string>
     <string name="menu_teams">Drużyny</string>
     <string name="menu_matches">Mecze</string>
     <string name="menu_settings">Ustawienia</string>
+    <!-- Ekran startowy -->
     <string name="start_subtitle">Zarządzaj turniejami, drużynami i wynikami w jednym miejscu</string>
     <string name="start_button">Rozpocznij</string>
+    <!-- Ekran widoku 'Turnieje' -->
+    <string name="tournaments_empty">Brak turniejów. Kliknij +, aby utworzyć pierwszy.</string>
+    <string name="add_tournament_title">Nowy turniej</string>
+    <string name="tournament_name_hint">Nazwa turnieju</string>
+    <string name="tournament_sport_hint">Dyscyplina</string>
+    <string name="action_add">Dodaj</string>
+    <string name="action_cancel">Anuluj</string>
 </resources>
