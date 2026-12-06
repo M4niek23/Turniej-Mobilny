@@ -66,4 +66,9 @@ class TournamentRepository(context: Context) {
             arrayOf(id.toString())
         )
     }
+
+    fun clearAllTournaments(): Int {
+        val db = dbHelper.writableDatabase
+        return db.delete(TournamentEntry.TABLE_NAME, null, null)
+    }
 }
