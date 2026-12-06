@@ -15,4 +15,22 @@
     <string name="tournament_sport_hint">Dyscyplina</string>
     <string name="action_add">Dodaj</string>
     <string name="action_cancel">Anuluj</string>
+    <!-- Ekran wiodku 'Ustawienia' -->
+    <string name="settings_appearance">Wygląd</string>
+    <string name="settings_dark_mode">Tryb ciemny</string>
+    <string name="settings_defaults">Domyślne zasady turnieju</string>
+    <string name="settings_default_sport">Domyślna dyscyplina</string>
+    <string name="settings_match_duration">Czas trwania meczu (min)</string>
+    <string name="settings_points_win">Punkty za wygraną</string>
+    <string name="settings_points_draw">Punkty za remis</string>
+    <string name="settings_save">Zapisz ustawienia</string>
+    <string name="settings_saved_toast">Ustawienia zostały zapisane</string>
+    <string name="settings_data">Dane aplikacji</string>
+    <string name="settings_clear_db">Wyczyść bazę danych</string>
+    <string name="settings_clear_db_title">Wyczyścić wszystkie dane?</string>
+    <string name="settings_clear_db_message">Wszystkie zapisane turnieje zostaną trwale usunięte z lokalnej bazy SQLite.</string>
+    <string name="settings_clear_db_confirm">Wyczyść</string>
+    <string name="settings_clear_db_done">Baza danych została wyczyszczona</string>
+    <string name="settings_about">O aplikacji</string>
+    <string name="settings_version">Turniej Mobilny v1.0</string>
 </resources>
