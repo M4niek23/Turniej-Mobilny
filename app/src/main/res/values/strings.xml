@@ -33,4 +33,15 @@
     <string name="settings_clear_db_done">Baza danych została wyczyszczona</string>
     <string name="settings_about">O aplikacji</string>
     <string name="settings_version">Turniej Mobilny v1.0</string>
+    <!-- Ekran widoku 'Turnieje' -->
+    <string name="tournament_date_hint">Data turnieju (RRRR-MM-DD)</string>
+    <string name="edit_tournament_title">Edytuj turniej</string>
+    <string name="delete_tournament_title">Usunąć turniej?</string>
+    <string name="delete_tournament_message">Czy na pewno chcesz usunąć ten turniej?</string>
+    <string name="action_save">Zapisz</string>
+    <string name="action_edit">Edytuj</string>
+    <string name="action_delete">Usuń</string>
+    <string name="error_empty_name">Podaj nazwę turnieju</string>
+    <string name="error_empty_sport">Podaj dyscyplinę</string>
+    <string name="error_empty_date">Wybierz datę turnieju</string>
 </resources>
