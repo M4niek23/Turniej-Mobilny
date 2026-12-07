@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteOpenHelper
 import android.database.sqlite.SQLiteDatabase
 import android.provider.BaseColumns
 import com.example.turniejmobilny.data.model.db.DatabaseContract.TournamentEntry
+import com.example.turniejmobilny.data.model.db.DatabaseContract.TeamEntry
 
 class TournamentDbHelper(context: Context) : SQLiteOpenHelper(
     context,
@@ -12,6 +13,10 @@ class TournamentDbHelper(context: Context) : SQLiteOpenHelper(
     null,
     DatabaseContract.DATABASE_VERSION
 ) {
+    override fun onConfigure(db: SQLiteDatabase) {
+        super.onConfigure(db)
+        db.setForeignKeyConstraintsEnabled(true)
+    }
     override fun onCreate(db: SQLiteDatabase) {
         val createTournamentsTable = """
             CREATE TABLE ${TournamentEntry.TABLE_NAME} (
@@ -24,11 +29,24 @@ class TournamentDbHelper(context: Context) : SQLiteOpenHelper(
             )
         """.trimIndent()
 
+        val createTeamsTable = """
+            CREATE TABLE ${TeamEntry.TABLE_NAME} (
+                ${BaseColumns._ID} INTEGER PRIMARY KEY AUTOINCREMENT,
+                ${TeamEntry.COLUMN_TOURNAMENT_ID} INTEGER NOT NULL,
+                ${TeamEntry.COLUMN_NAME} TEXT NOT NULL,
+                FOREIGN KEY (${TeamEntry.COLUMN_TOURNAMENT_ID})
+                    REFERENCES ${TournamentEntry.TABLE_NAME}(${BaseColumns._ID})
+                    ON DELETE CASCADE
+            )
+        """.trimIndent()
+
         db.execSQL(createTournamentsTable)
+        db.execSQL(createTeamsTable)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         db.execSQL("DROP TABLE IF EXISTS ${TournamentEntry.TABLE_NAME}")
+        db.execSQL("DROP TABLE IF EXISTS ${TeamEntry.TABLE_NAME}")
         onCreate(db)
     }
 }
