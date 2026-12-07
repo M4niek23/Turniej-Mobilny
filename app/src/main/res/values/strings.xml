@@ -44,4 +44,14 @@
     <string name="error_empty_name">Podaj nazwę turnieju</string>
     <string name="error_empty_sport">Podaj dyscyplinę</string>
     <string name="error_empty_date">Wybierz datę turnieju</string>
+    <!-- Ekran dla widoku drużyn -->
+    <string name="teams_select_tournament">Wybierz turniej</string>
+    <string name="teams_no_tournaments">Najpierw utwórz turniej w zakładce Turnieje.</string>
+    <string name="teams_empty">Brak drużyn w tym turnieju. Dodaj co najmniej 4 drużyny.</string>
+    <string name="add_team_title">Nowa drużyna</string>
+    <string name="team_name_hint">Nazwa drużyny (np. FC Katowice)</string>
+    <string name="error_empty_team_name">Podaj nazwę drużyny</string>
+    <string name="error_duplicate_team_name">Taka drużyna już istnieje w tym turnieju</string>
+    <string name="delete_team_title">Usunąć drużynę?</string>
+    <string name="delete_team_message">Czy na pewno chcesz usunąć tę drużynę z turnieju?</string>
 </resources>
