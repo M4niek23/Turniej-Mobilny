@@ -18,6 +18,7 @@ class TournamentDbHelper(context: Context) : SQLiteOpenHelper(
                 ${BaseColumns._ID} INTEGER PRIMARY KEY AUTOINCREMENT,
                 ${TournamentEntry.COLUMN_NAME} TEXT NOT NULL,
                 ${TournamentEntry.COLUMN_SPORT_TYPE} TEXT NOT NULL,
+                ${TournamentEntry.COLUMN_DATE} TEXT NOT NULL,
                 ${TournamentEntry.COLUMN_CREATED_AT} INTEGER NOT NULL,
                 ${TournamentEntry.COLUMN_STATUS} TEXT NOT NULL
             )

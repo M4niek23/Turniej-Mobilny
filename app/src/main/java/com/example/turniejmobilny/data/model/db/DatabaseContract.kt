@@ -10,6 +10,7 @@ object DatabaseContract {
         const val TABLE_NAME = "tournaments"
         const val COLUMN_NAME = "name"
         const val COLUMN_SPORT_TYPE = "sport_type"
+        const val COLUMN_DATE = "event_date"
         const val COLUMN_CREATED_AT = "created_at"
         const val COLUMN_STATUS = "status"
     }
