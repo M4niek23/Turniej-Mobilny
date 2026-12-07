@@ -1,4 +1,4 @@
-package com.example.turniejmobilny.ui
+package com.example.turniejmobilny.ui.start
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.example.turniejmobilny.databinding.FragmentPlaceholderBinding
-import java.util.zip.Inflater
 
 class PlaceholderFragment : Fragment() {
     private var _binding: FragmentPlaceholderBinding? = null

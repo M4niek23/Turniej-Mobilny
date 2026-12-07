@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.turniejmobilny.databinding.ActivityMainBinding
-import com.example.turniejmobilny.ui.PlaceholderFragment
+import com.example.turniejmobilny.ui.start.PlaceholderFragment
 import com.example.turniejmobilny.ui.settings.SettingsFragment
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
