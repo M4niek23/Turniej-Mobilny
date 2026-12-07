@@ -54,4 +54,22 @@
     <string name="error_duplicate_team_name">Taka drużyna już istnieje w tym turnieju</string>
     <string name="delete_team_title">Usunąć drużynę?</string>
     <string name="delete_team_message">Czy na pewno chcesz usunąć tę drużynę z turnieju?</string>
+    <!-- Ekran dla Terminarza (Meczów) -->
+    <string name="matches_filter_team">Filtruj po drużynie</string>
+    <string name="matches_all_teams">Wszystkie drużyny</string>
+    <string name="matches_empty">Brak meczów w tym turnieju. Dodaj co najmniej 6 meczów.</string>
+    <string name="matches_need_two_teams">Dodaj co najmniej 2 drużyny w zakładce Drużyny, aby utworzyć mecz.</string>
+    <string name="add_match_title">Nowy mecz</string>
+    <string name="match_home_team">Gospodarz</string>
+    <string name="match_away_team">Gość</string>
+    <string name="match_datetime_hint">Termin (RRRR-MM-DD GG:MM)</string>
+    <string name="match_pitch_hint">Boisko (np. Boisko A)</string>
+    <string name="match_status_scheduled">Zaplanowany</string>
+    <string name="match_status_played">Rozegrany</string>
+    <string name="error_same_team">Drużyna nie może grać sama ze sobą</string>
+    <string name="error_empty_datetime">Wybierz datę i godzinę meczu</string>
+    <string name="error_empty_pitch">Podaj nazwę boiska</string>
+    <string name="error_pitch_conflict">To boisko jest już zajęte w tym terminie</string>
+    <string name="delete_match_title">Usunąć mecz?</string>
+    <string name="delete_match_message">Czy na pewno chcesz usunąć ten mecz z terminarza?</string>
 </resources>
