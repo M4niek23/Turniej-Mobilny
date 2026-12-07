@@ -1,1 +1,1 @@
-następne będzie dodanie Repozytorium "MatchRepository"
+Następne będzie dodanie Adaptera listy meczów do widoku
