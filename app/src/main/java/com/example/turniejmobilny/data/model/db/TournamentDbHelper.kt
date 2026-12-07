@@ -6,7 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.provider.BaseColumns
 import com.example.turniejmobilny.data.model.db.DatabaseContract.TournamentEntry
 import com.example.turniejmobilny.data.model.db.DatabaseContract.TeamEntry
-
+import com.example.turniejmobilny.data.model.db.DatabaseContract.MatchEntry
 class TournamentDbHelper(context: Context) : SQLiteOpenHelper(
     context,
     DatabaseContract.DATABASE_NAME,
@@ -40,13 +40,38 @@ class TournamentDbHelper(context: Context) : SQLiteOpenHelper(
             )
         """.trimIndent()
 
+        val createMatchesTable = """
+            CREATE TABLE ${MatchEntry.TABLE_NAME} (
+                ${BaseColumns._ID} INTEGER PRIMARY KEY AUTOINCREMENT,
+                ${MatchEntry.COLUMN_TOURNAMENT_ID} INTEGER NOT NULL,
+                ${MatchEntry.COLUMN_HOME_TEAM_ID} INTEGER NOT NULL,
+                ${MatchEntry.COLUMN_AWAY_TEAM_ID} INTEGER NOT NULL,
+                ${MatchEntry.COLUMN_MATCH_DATE_TIME} TEXT NOT NULL,
+                ${MatchEntry.COLUMN_PITCH} TEXT NOT NULL,
+                ${MatchEntry.COLUMN_STATUS} TEXT NOT NULL,
+                ${MatchEntry.COLUMN_HOME_SCORE} INTEGER,
+                ${MatchEntry.COLUMN_AWAY_SCORE} INTEGER,
+                FOREIGN KEY (${MatchEntry.COLUMN_TOURNAMENT_ID})
+                    REFERENCES ${TournamentEntry.TABLE_NAME}(${BaseColumns._ID})
+                    ON DELETE CASCADE,
+                FOREIGN KEY (${MatchEntry.COLUMN_HOME_TEAM_ID})
+                    REFERENCES ${TeamEntry.TABLE_NAME}(${BaseColumns._ID})
+                    ON DELETE CASCADE,
+                FOREIGN KEY (${MatchEntry.COLUMN_AWAY_TEAM_ID})
+                    REFERENCES ${TeamEntry.TABLE_NAME}(${BaseColumns._ID})
+                    ON DELETE CASCADE
+            )
+        """.trimIndent()
+
         db.execSQL(createTournamentsTable)
         db.execSQL(createTeamsTable)
+        db.execSQL(createMatchesTable)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         db.execSQL("DROP TABLE IF EXISTS ${TournamentEntry.TABLE_NAME}")
         db.execSQL("DROP TABLE IF EXISTS ${TeamEntry.TABLE_NAME}")
+        db.execSQL("DROP TABLE IF EXISTS ${MatchEntry.TABLE_NAME}")
         onCreate(db)
     }
 }
