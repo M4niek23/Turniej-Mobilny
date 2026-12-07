@@ -8,6 +8,7 @@ import com.example.turniejmobilny.ui.start.PlaceholderFragment
 import com.example.turniejmobilny.ui.settings.SettingsFragment
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.turniejmobilny.ui.teams.TeamsFragment
 
 class MainActivity : AppCompatActivity() {
 
@@ -33,8 +34,8 @@ class MainActivity : AppCompatActivity() {
     private fun setupBottomNavigation() {
         binding.bottomNavigation.setOnItemSelectedListener { item ->
             val fragment: Fragment = when (item.itemId) {
-                R.id.nav_tournaments -> PlaceholderFragment.newInstance(getString(R.string.menu_teams))
-                R.id.nav_teams -> PlaceholderFragment.newInstance(getString(R.string.menu_teams))
+                R.id.nav_tournaments -> PlaceholderFragment.newInstance("Tournaments")
+                R.id.nav_teams -> TeamsFragment()
                 R.id.nav_matches -> PlaceholderFragment.newInstance(getString(R.string.menu_matches))
                 R.id.nav_settings -> SettingsFragment()
                 else -> return@setOnItemSelectedListener false

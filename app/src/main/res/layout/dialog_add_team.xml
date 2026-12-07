@@ -6,7 +6,7 @@
     android:padding="20dp">
 
     <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tillTeamName"
+        android:id="@+id/tilTeamName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/team_name_hint">
@@ -17,4 +17,5 @@
             android:layout_height="wrap_content"
             android:inputType="textCapWords" />
     </com.google.android.material.textfield.TextInputLayout>
+
 </LinearLayout>
