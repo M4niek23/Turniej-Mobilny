@@ -27,6 +27,29 @@ class TeamRepository(context: Context) {
         return db.insert(TeamEntry.TABLE_NAME, null, values)
     }
 
+    fun getTeamById(teamId: Long): Team? {
+        if (teamId <= 0) return null
+        val db = dbHelper.readableDatabase
+        val cursor = db.query(
+            TeamEntry.TABLE_NAME,
+            null,
+            "${BaseColumns._ID} = ?",
+            arrayOf(teamId.toString()),
+            null,
+            null,
+            null
+        )
+        cursor.use {
+            if (it.moveToFirst()) {
+                return Team(
+                    id = it.getLong(it.getColumnIndexOrThrow(BaseColumns._ID)),
+                    tournamentId = it.getLong(it.getColumnIndexOrThrow(TeamEntry.COLUMN_TOURNAMENT_ID)),
+                    name = it.getString(it.getColumnIndexOrThrow(TeamEntry.COLUMN_NAME))
+                )
+            }
+        }
+        return null
+    }
     fun getTeamsByTournament(tournamentId: Long): List<Team> {
         if (tournamentId <= 0) return emptyList()
         val db = dbHelper.readableDatabase

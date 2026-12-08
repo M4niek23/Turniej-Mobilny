@@ -103,6 +103,20 @@ class MatchRepository(context: Context) {
         )
     }
 
+    fun getMatchById(matchId: Long): Match? {
+        if (matchId <= 0) return null
+        val db = dbHelper.readableDatabase
+        val cursor = db.query(
+            MatchEntry.TABLE_NAME,
+            null,
+            "${BaseColumns._ID} = ?",
+            arrayOf(matchId.toString()),
+            null,
+            null,
+            null
+        )
+        return readMatches(cursor).firstOrNull()
+    }
     fun hasPitchConflict(
         tournamentId: Long,
         matchDateTime: String,
