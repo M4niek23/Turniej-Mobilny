@@ -72,4 +72,13 @@
     <string name="error_pitch_conflict">To boisko jest już zajęte w tym terminie</string>
     <string name="delete_match_title">Usunąć mecz?</string>
     <string name="delete_match_message">Czy na pewno chcesz usunąć ten mecz z terminarza?</string>
+    <!-- Ekran dla szczegółów meczu -->
+    <string name="match_details_title">Szczegóły meczu</string>
+    <string name="match_played_switch">Mecz rozegrany</string>
+    <string name="home_score_hint">Wynik gospodarza</string>
+    <string name="away_score_hint">Wynik gościa</string>
+    <string name="save_score_action">Zapisz wynik</string>
+    <string name="error_invalid_score">Podaj poprawną liczbę całkowitą</string>
+    <string name="error_negative_score">Wynik nie może być ujemny</string>
+    <string name="score_saved_message">Zapisano stan meczu</string>
 </resources>
