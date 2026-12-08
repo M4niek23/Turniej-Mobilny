@@ -1,1 +1,1 @@
-Następne będzie dodanie Adaptera listy meczów do widoku
+Następne będzie dodanie layoutu ekranu szczegółów meczu 
