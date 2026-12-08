@@ -8,8 +8,10 @@ import com.example.turniejmobilny.ui.start.PlaceholderFragment
 import com.example.turniejmobilny.ui.settings.SettingsFragment
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.turniejmobilny.data.model.repository.TournamentRepository
 import com.example.turniejmobilny.ui.teams.TeamsFragment
-
+import com.example.turniejmobilny.ui.tournaments.TournamentsFragment
+import com.example.turniejmobilny.ui.matches.MatchesFragment
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
@@ -34,12 +36,12 @@ class MainActivity : AppCompatActivity() {
     private fun setupBottomNavigation() {
         binding.bottomNavigation.setOnItemSelectedListener { item ->
             val fragment: Fragment = when (item.itemId) {
-                R.id.nav_tournaments -> PlaceholderFragment.newInstance("Tournaments")
+                R.id.nav_tournaments -> TournamentsFragment()
                 R.id.nav_teams -> TeamsFragment()
-                R.id.nav_matches -> PlaceholderFragment.newInstance(getString(R.string.menu_matches))
+                R.id.nav_matches -> MatchesFragment()
                 R.id.nav_settings -> SettingsFragment()
                 else -> return@setOnItemSelectedListener false
-        }
+            } as Fragment
             replaceFragment(fragment)
             true
         }
