@@ -12,6 +12,9 @@ import com.example.turniejmobilny.data.model.repository.TournamentRepository
 import com.example.turniejmobilny.ui.teams.TeamsFragment
 import com.example.turniejmobilny.ui.tournaments.TournamentsFragment
 import com.example.turniejmobilny.ui.matches.MatchesFragment
+import com.example.turniejmobilny.ui.standings.StandingsAdapter
+import com.example.turniejmobilny.ui.standings.StandingsFragment
+
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
@@ -41,6 +44,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_tournaments -> TournamentsFragment()
                 R.id.nav_teams -> TeamsFragment()
                 R.id.nav_matches -> MatchesFragment()
+                R.id.nav_standings -> StandingsFragment()
                 R.id.nav_settings -> SettingsFragment()
                 else -> return@setOnItemSelectedListener false
             } as Fragment
