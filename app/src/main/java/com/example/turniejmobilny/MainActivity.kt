@@ -29,7 +29,9 @@ class MainActivity : AppCompatActivity() {
         setupBottomNavigation()
 
         if (savedInstanceState == null) {
-            replaceFragment(PlaceholderFragment.newInstance(getString(R.string.menu_tournaments)))
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, TournamentsFragment())
+                .commit()
         }
     }
 
