@@ -81,4 +81,17 @@
     <string name="error_invalid_score">Podaj poprawną liczbę całkowitą</string>
     <string name="error_negative_score">Wynik nie może być ujemny</string>
     <string name="score_saved_message">Zapisano stan meczu</string>
+    <!-- Ekran dla Tabeli wyników -->
+    <string name="nav_standings">Tabela</string>
+    <string name="standings_empty">Brak drużyn w tym turnieju do wyświetlenia tabeli.</string>
+    <string name="standings_col_pos">#</string>
+    <string name="standings_col_team">Drużyna</string>
+    <string name="standings_col_played">M</string>
+    <string name="standings_col_wins">W</string>
+    <string name="standings_col_draws">R</string>
+    <string name="standings_col_losses">P</string>
+    <string name="standings_col_goals">Bramki</string>
+    <string name="standings_col_diff">RB</string>
+    <string name="standings_col_points">Pkt</string>
+    <string name="standings_rules_info">Punktacja: W=3, R=1, P=0 • Remisy: Pkt → RB → BZ → W → A-Z</string>
 </resources>
