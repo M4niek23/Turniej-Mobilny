@@ -25,7 +25,7 @@ import com.example.turniejmobilny.databinding.FragmentMatchesBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.Calendar
 import java.util.Locale
-
+import android.content.Intent
 class MatchesFragment : Fragment() {
 
     private var _binding: FragmentMatchesBinding? = null
@@ -61,8 +61,20 @@ class MatchesFragment : Fragment() {
         loadTournaments()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if(selectedTournamentId > 0 && teams.size >= 2){
+            loadMatches()
+        }
+    }
     private fun setupRecyclerView() {
         adapter = MatchAdapter(
+            onMatchClick = { match ->
+                val intent = Intent(requireContext(), MatchDetailsActivity::class.java).apply {
+                    putExtra(MatchDetailsActivity.EXTRA_MATCH_ID, match.id)
+                }
+                startActivity(intent)
+            },
             onDeleteClick = { match -> showDeleteConfirmation(match) }
         )
         binding.rvMatches.layoutManager = LinearLayoutManager(requireContext())
