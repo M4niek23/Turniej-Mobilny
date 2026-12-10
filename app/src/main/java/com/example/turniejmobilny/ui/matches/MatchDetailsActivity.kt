@@ -40,11 +40,11 @@ class MatchDetailsActivity : AppCompatActivity() {
             return
         }
 
-        bindMatchDetails(match)
+        bindMatchDetails(match, restoreInputs = savedInstanceState == null)
         setupListeners()
     }
 
-    private fun bindMatchDetails(match:Match) {
+    private fun bindMatchDetails(match:Match, restoreInputs: Boolean) {
         val homeName = teamRepository.getTeamById(match.homeTeamId)?.name ?: "Drużyna #${match.homeTeamId}"
         val awayName = teamRepository.getTeamById(match.awayTeamId)?.name ?: "Drużyna #${match.awayTeamId}"
 
@@ -55,13 +55,17 @@ class MatchDetailsActivity : AppCompatActivity() {
         binding.tilHomeScore.hint = "Wynik: $homeName"
         binding.tilAwayScore.hint = "Wynik: $awayName"
 
-        val isPlayed = match.status == Match.STATUS_PLAYED
-        binding.switchMatchPlayed.isChecked = isPlayed
-        updateScoreInputsState(isPlayed)
+        if (restoreInputs) {
+            val isPlayed = match.status == Match.STATUS_PLAYED
+            binding.switchMatchPlayed.isChecked = isPlayed
+            updateScoreInputsState(isPlayed)
 
-        if (isPlayed){
-            binding.etHomeScore.setText(match.homeScore?.toString().orEmpty())
-            binding.etAwayScore.setText(match.awayScore?.toString().orEmpty())
+            if (isPlayed) {
+                binding.etHomeScore.setText(match.homeScore?.toString().orEmpty())
+                binding.etAwayScore.setText(match.awayScore?.toString().orEmpty())
+            }
+        } else {
+            updateScoreInputsState(binding.switchMatchPlayed.isChecked)
         }
     }
 
