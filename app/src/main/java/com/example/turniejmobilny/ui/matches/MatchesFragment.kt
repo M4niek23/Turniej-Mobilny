@@ -41,6 +41,9 @@ class MatchesFragment : Fragment() {
     private var selectedTournamentId: Long = -1L
     private var selectedFilterTeamId: Long = -1L
 
+    private var pendingFilerTeamId: Long = -1L
+
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -55,6 +58,8 @@ class MatchesFragment : Fragment() {
         tournamentRepository = TournamentRepository(requireContext())
         teamRepository = TeamRepository(requireContext())
         matchRepository = MatchRepository(requireContext())
+        selectedTournamentId = savedInstanceState?.getLong(KEY_SELECTED_TOURNAMENT_ID, -1L) ?: -1L
+        pendingFilerTeamId = savedInstanceState?.getLong(KEY_SELECTED_TOURNAMENT_ID, -1L) ?: -1L
 
         setupRecyclerView()
         setupListeners()
@@ -117,6 +122,10 @@ class MatchesFragment : Fragment() {
         }
 
         binding.spinnerMatchesTournament.adapter = spinnerAdapter
+        val savedIndex = tournaments.indexOfFirst { it.id == selectedTournamentId }
+        if (savedIndex >= 0) {
+            binding.spinnerMatchesTournament.setSelection(savedIndex, false)
+        }
         binding.spinnerMatchesTournament.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 selectedTournamentId = tournaments[position].id
@@ -155,6 +164,14 @@ class MatchesFragment : Fragment() {
         }
 
         binding.spinnerFilterTeam.adapter = filterAdapter
+        if (pendingFilerTeamId > 0) {
+            val teamIndex = teams.indexOfFirst { it.id == pendingFilerTeamId }
+            if (teamIndex >= 0) {
+                selectedFilterTeamId = pendingFilerTeamId
+                binding.spinnerFilterTeam.setSelection(teamIndex + 1, false)
+            }
+            pendingFilerTeamId = -1L
+        }
         binding.spinnerFilterTeam.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 selectedFilterTeamId = if (position == 0) -1L else teams[position - 1].id
@@ -307,6 +324,16 @@ class MatchesFragment : Fragment() {
             .show()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(KEY_SELECTED_TOURNAMENT_ID, selectedTournamentId)
+        outState.putLong(KEY_SELECTED_FILTER_TEAM_ID, selectedFilterTeamId)
+    }
+
+    companion object {
+        private const val KEY_SELECTED_TOURNAMENT_ID = "key_selected_tournament_id"
+        private const val KEY_SELECTED_FILTER_TEAM_ID = "key_selected_filter_team_id"
+    }
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
