@@ -94,4 +94,7 @@
     <string name="standings_col_diff">RB</string>
     <string name="standings_col_points">Pkt</string>
     <string name="standings_rules_info">Punktacja: W=3, R=1, P=0 • Remisy: Pkt → RB → BZ → W → A-Z</string>
+    <!-- Ekran dla danych Demo -->
+    <string name="action_demo_data">Dane demonstracyjne</string>
+    <string name="demo_data_loaded">Załadowano dane demonstracyjne</string>
 </resources>
