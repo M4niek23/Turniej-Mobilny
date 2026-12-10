@@ -232,7 +232,7 @@ class MatchesFragment : Fragment() {
                 val homeTeam = teams[dialogBinding.spinnerHomeTeam.selectedItemPosition]
                 val awayTeam = teams[dialogBinding.spinnerAwayTeam.selectedItemPosition]
                 val dateTime = dialogBinding.etMatchDateTime.text?.toString()?.trim().orEmpty()
-                val pitch = dialogBinding.etMatchDateTime.text?.toString()?.trim().orEmpty()
+                val pitch = dialogBinding.etMatchPitch.text?.toString()?.trim().orEmpty()
 
                 var isValid = true
 
