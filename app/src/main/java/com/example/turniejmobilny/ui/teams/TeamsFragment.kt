@@ -42,6 +42,7 @@ class TeamsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        selectedTournamentId = savedInstanceState?.getLong(KEY_SELECTED_TOURNAMENT_ID, -1L) ?: -1L
         tournamentRepository = TournamentRepository(requireContext())
         teamRepository = TeamRepository(requireContext())
 
@@ -93,6 +94,10 @@ class TeamsFragment : Fragment() {
         }
 
         binding.spinnerTournaments.adapter = spinnerAdapter
+        val savedIndex = tournaments.indexOfFirst { it.id == selectedTournamentId }
+        if (savedIndex >= 0) {
+            binding.spinnerTournaments.setSelection(savedIndex, false)
+        }
         binding.spinnerTournaments.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 selectedTournamentId = tournaments[position].id
@@ -158,8 +163,17 @@ class TeamsFragment : Fragment() {
             .show()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(KEY_SELECTED_TOURNAMENT_ID, selectedTournamentId)
+    }
+    companion object {
+        private const val KEY_SELECTED_TOURNAMENT_ID = "key_selected_tournament_id"
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
     }
+
 }
