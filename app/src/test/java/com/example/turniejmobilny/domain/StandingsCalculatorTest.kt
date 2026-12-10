@@ -125,4 +125,41 @@ class StandingsCalculatorTest {
         assertEquals("Arka", rows[0].teamName)
         assertEquals("Zebra", rows[1].teamName)
     }
+    @Test
+    fun `poprawnie przelicza tabele po poprawie wyniku meczu`()
+    {
+        val teams = listOf(
+            Team(id = 1, tournamentId = 1, name = "Alpha"),
+            Team(id = 2, tournamentId = 1, name = "Beta")
+        )
+        // Pierwotny wynik: Alpha wygrywa 2:0
+        val initialMatches = listOf(
+            Match(1, 1, 1, 2, "2026-06-01 10:00", "A", Match.STATUS_PLAYED, 2, 0)
+        )
+        val initialRows = calculator.calculate(teams, initialMatches)
+
+        assertEquals("Alpha", initialRows[0].teamName)
+        assertEquals(3, initialRows[0].points)
+        assertEquals(2, initialRows[0].goalDifference)
+        assertEquals("Beta", initialRows[1].teamName)
+        assertEquals(0, initialRows[1].points)
+
+        // Poprawa wyniku tego samego meczu: Beta wygrywa 3:1
+        val correctedMatches = listOf(
+            Match(1, 1, 1, 2, "2026-06-01 10:00", "A", Match.STATUS_PLAYED, 1, 3)
+        )
+        val correctedRows = calculator.calculate(teams, correctedMatches)
+
+        assertEquals("Beta", correctedRows[0].teamName)
+        assertEquals(3, correctedRows[0].points)
+        assertEquals(3, correctedRows[0].goalsFor)
+        assertEquals(1, correctedRows[0].goalsAgainst)
+        assertEquals(2, correctedRows[0].goalDifference)
+
+        assertEquals("Alpha", correctedRows[1].teamName)
+        assertEquals(0, correctedRows[1].points)
+        assertEquals(1, correctedRows[1].goalsFor)
+        assertEquals(3, correctedRows[1].goalsAgainst)
+        assertEquals(-2, correctedRows[1].goalDifference)
+    }
 }
