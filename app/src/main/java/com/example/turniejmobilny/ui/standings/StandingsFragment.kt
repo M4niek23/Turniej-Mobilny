@@ -47,6 +47,7 @@ class StandingsFragment : Fragment() {
         tournamentRepository = TournamentRepository(requireContext())
         teamRepository = TeamRepository(requireContext())
         matchRepository = MatchRepository(requireContext())
+        selectedTournamentId = savedInstanceState?.getLong(KEY_SELECTED_TOURNAMENT_ID, -1L) ?: -1L
 
         setupRecyclerView()
         loadTournaments()
@@ -94,6 +95,10 @@ class StandingsFragment : Fragment() {
             setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         }
         binding.spinnerStandingsTournament.adapter = spinnerAdapter
+        val savedIndex = tournaments.indexOfFirst { it.id == selectedTournamentId }
+        if (savedIndex >= 0) {
+            binding.spinnerStandingsTournament.setSelection(savedIndex, false)
+        }
         binding.spinnerStandingsTournament.onItemSelectedListener =
             object : AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(
@@ -130,6 +135,13 @@ class StandingsFragment : Fragment() {
         adapter.submitList(rows)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(KEY_SELECTED_TOURNAMENT_ID, selectedTournamentId)
+    }
+    companion object {
+        private const val KEY_SELECTED_TOURNAMENT_ID = "key_selected_tournament_id"
+    }
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
