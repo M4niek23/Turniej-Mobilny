@@ -1,0 +1,487 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage[section]{placeins}
+\usepackage{enumitem}
+\usepackage{float}
+\setlist[itemize]{label=-}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=black,
+    citecolor=black,
+    pdftitle={Turniej Mobilny --- Dokumentacja projektu}
+}
+
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+
+\title{Turniej Mobilny\\[0.5ex]\large Dokumentacja projektu}
+\author{Patryk Mańka}
+\date{Grudzień 2026}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\vspace{12pt}
+\clearpage
+
+% --- SEKCJA 1 ---
+\section{Cel projektu, grupa odbiorców i wymagania}
+
+\textbf{Turniej Mobilny} to natywna aplikacja na system Android przeznaczona dla organizatorów, sędziów oraz opiekunów amatorskich, lokalnych i szkolnych rozgrywek sportowych. W praktyce prowadzenie mniejszych zawodów --- na halach sportowych, boiskach osiedlowych czy podczas turniejów międzyklasowych --- wciąż odbywa się z wykorzystaniem papierowych tabel lub arkuszy kalkulacyjnych. Takie podejście sprzyja pomyłkom rachunkowym przy liczeniu bilansu bramkowego, utrudnia wychwytywanie kolizji na boiskach i wymusza ręczne przepisywanie tabeli po każdej kolejce.
+
+Głównym celem projektu było stworzenie lekkiego, niezawodnego narzędzia działającego w modelu \textit{offline-first}, które automatyzuje cały cykl obsługi turnieju --- od utworzenia wydarzenia i rejestracji drużyn, przez układanie harmonogramu gier z kontrolą zajętości boisk, aż po rejestrowanie wyników i natychmiastowe wyznaczanie aktualnej klasyfikacji. Punktem odniesienia przy doborze funkcji była platforma \textit{Tournify}~\cite{tournify}, przy czym aplikacja stanowi w pełni samodzielną implementację ukierunkowaną na pracę lokalną.
+
+\subsection{Wymagania funkcjonalne}
+
+Aplikacja realizuje kompletny zestaw wymagań niezbędnych do sprawnego przeprowadzenia rozgrywek:
+
+\begin{itemize}
+    \item \textbf{Zarządzanie turniejami:} pełny cykl operacji CRUD (tworzenie, przeglądanie, edycja oraz usuwanie turniejów) z określeniem nazwy, dyscypliny sportowej, daty wydarzenia oraz statusu (np. \textit{Aktywny}, \textit{Planowany}).
+    \item \textbf{Zarządzanie drużynami:} rejestrowanie i usuwanie drużyn przypisanych do konkretnego turnieju (obsługa min. 4 zespołów) wraz z aktywną kontrolą unikalności nazw w ramach jednego wydarzenia (porównanie bez rozróżniania wielkości liter).
+    \item \textbf{Terminarz meczów i rejestracja wyników:} planowanie spotkań (obsługa min. 6 meczów w terminarzu) z wyborem gospodarza, gościa, dokładnego terminu (data i godzina) oraz oznaczenia boiska, chronologiczne wyświetlanie listy gier, filtrowanie terminarza według wybranej drużyny, a także wprowadzanie i późniejsze korygowanie wyników w dedykowanym ekranie szczegółów meczu.
+    \item \textbf{Walidacja reguł biznesowych:} automatyczna blokada zaplanowania spotkania tej samej drużyny ze sobą, wykrywanie konfliktów zajętości boiska w tym samym terminie oraz walidacja wyników uniemożliwiająca zapis wartości ujemnych lub pustych pól dla meczu oznaczonego jako rozegrany.
+    \item \textbf{Automatyczna tabela rozgrywek:} bieżące wyliczanie liczby rozegranych meczów, zwycięstw, remisów, porażek, bramek zdobytych i straconych, różnicy bramek oraz punktów wraz z deterministycznym rozstrzyganiem remisów punktowych.
+    \item \textbf{Konfiguracja i ergonomia mobilna:} przełącznik trybu ciemnego, definiowanie domyślnych parametrów turnieju (dyscyplina, czas trwania meczu, punktacja), bezpieczne czyszczenie bazy danych chronione oknem potwierdzenia, obsługa stanów pustych oraz dostosowanie wszystkich widoków do orientacji poziomej ekranu.
+\end{itemize}
+\clearpage
+\subsection{Wymagania pozafunkcjonalne}
+
+Poza samą logiką turniejową w projekcie przyjęto cztery kluczowe założenia jakościowe: pełną pracę bez dostępu do sieci (lokalna trwałość danych w SQLite~\cite{sqlite}), odporność na zmiany konfiguracji urządzenia (zachowanie wybranego kontekstu przy obrocie ekranu), spójność wizualną opartą na wytycznych \textit{Material Design 3}~\cite{material3} oraz rozdzielenie logiki obliczeniowej od komponentów systemu Android, co umożliwiło jej weryfikację za pomocą szybkich testów jednostkowych JUnit~\cite{junit}.
+
+\subsection{Stos technologiczny i środowisko wytwórcze}
+
+Dobór narzędzi i bibliotek podyktowany był wymogiem natywnego wykonania aplikacji na platformę Android, prostotą utrzymania kodu oraz możliwością niezależnego testowania warstwy domenowej.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{4.3cm} L@{}}
+    \toprule
+    \textbf{Obszar} & \textbf{Technologia / narzędzie} & \textbf{Zastosowanie w projekcie} \\
+    \midrule
+    \textbf{Język programowania} & Kotlin~\cite{kotlin} & Implementacja całej logiki aplikacji, modeli danych, repozytoriów, komponentów UI oraz testów jednostkowych. \\
+    \addlinespace
+    \textbf{Platforma docelowa} & Android SDK (XML / Views)~\cite{android} & Natywne aktywności (\texttt{Activity}), fragmenty (\texttt{Fragment}), nawigacja dolna, adaptery \texttt{RecyclerView} oraz komunikacja przez \texttt{Intent}. \\
+    \addlinespace
+    \textbf{Interfejs użytkownika} & Material Design 3~\cite{material3} & Spójny motyw ciemny, karty, przyciski akcji (FAB), okna dialogowe \texttt{MaterialAlertDialogBuilder} i walidacja pól formularzy. \\
+    \addlinespace
+    \textbf{Trwałość danych} & SQLite (\texttt{SQLiteOpenHelper})~\cite{sqlite} & Lokalna relacyjna baza danych pracująca w 100\% offline z obsługą kluczy obcych i kaskadowego usuwania. \\
+    \addlinespace
+    \textbf{Testowanie} & JUnit (JVM)~\cite{junit} & Automatyczne testy jednostkowe logiki obliczania tabeli wyników w klasie \texttt{StandingsCalculator}. \\
+    \addlinespace
+    \textbf{Środowisko i budowanie} & Android Studio, Gradle, Git & Kompilacja projektu, zarządzanie zależnościami, uruchamianie testów oraz kontrola wersji kodu źródłowego. \\
+    \bottomrule
+\end{tabularx}
+\caption{Zestawienie stosu technologicznego wykorzystanego w projekcie.}
+\end{table}
+
+\clearpage
+
+% --- SEKCJA 2 ---
+\section{Architektura aplikacji, cykl życia i model danych}
+
+Aplikacja została zaprojektowana w architekturze warstwowej z wyraźnym podziałem odpowiedzialności między warstwę prezentacji (UI), warstwę logiki domenowej oraz warstwę dostępu do danych. Takie rozdzielenie ogranicza sprzężenie między komponentami: zmiana sposobu wyświetlania listy lub układu dialogu nie wpływa na zapytania SQL ani na algorytm liczenia tabeli, natomiast sama logika klasyfikacji może być uruchamiana i testowana bezpośrednio na maszynie wirtualnej JVM bez konieczności uruchamiania emulatora.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.6cm} L@{}}
+    \toprule
+    \textbf{Warstwa} & \textbf{Główne komponenty} & \textbf{Odpowiedzialność} \\
+    \midrule
+    \textbf{Prezentacja (UI)} & \texttt{StartActivity}, \texttt{MainActivity}, \texttt{MatchDetailsActivity}, fragmenty nawigacji dolnej i adaptery \texttt{RecyclerView} & Obsługa widoków Material 3, nawigacji między modułami, okien dialogowych formularzy, walidacji wejścia użytkownika, filtrowania list oraz zachowania stanu przy obrocie ekranu. \\
+    \addlinespace
+    \textbf{Domena (Logika)} & \texttt{StandingsCalculator}, modele domenowe encji & Czysta logika wyznaczania tabeli wyników i rozstrzygania remisów niezależna od frameworka Android, w pełni pokryta automatycznymi testami jednostkowymi JUnit. \\
+    \addlinespace
+    \textbf{Dane (SQLite)} & \texttt{TournamentDbHelper}, \texttt{DatabaseContract}, repozytoria encji (m.in. \texttt{MatchRepository}) & Definicja schematu relacyjnej bazy danych, zarządzanie wersją bazy, operacje CRUD, zapytania filtrujące, kontrola duplikatów oraz sprawdzanie konfliktów boiskowych. \\
+    \bottomrule
+\end{tabularx}
+\caption{Podział aplikacji na warstwy architektoniczne.}
+\end{table}
+
+\subsection{Cykl życia komponentów, nawigacja i zachowanie stanu}
+
+Zarządzanie cyklem życia aktywności i fragmentów zostało zaimplementowane zgodnie z oficjalnymi wytycznymi platformy Android~\cite{android}, aby zagwarantować spójność prezentowanych danych i odporność na zmiany konfiguracji urządzenia:
+
+\begin{itemize}
+    \item \textbf{Struktura nawigacji:} punktem wejścia jest ekran powitalny \texttt{StartActivity}, który po wybraniu przycisku \textit{Rozpocznij} uruchamia główną aktywność \texttt{MainActivity}. Zarządza ona pięcioma fragmentami (\textit{Turnieje}, \textit{Drużyny}, \textit{Mecze}, \textit{Tabela}, \textit{Ustawienia}) przełączanymi z poziomu dolnego paska \texttt{BottomNavigationView}. Edycja wyniku konkretnego spotkania odbywa się w osobnej aktywności \texttt{MatchDetailsActivity} uruchamianej przez jawny obiekt \texttt{Intent} przekazujący identyfikator meczu.
+    \item \textbf{Inicjalizacja i odświeżanie w cyklu życia:} wiązanie widoków, konfiguracja adapterów \texttt{RecyclerView} oraz inicjalizacja repozytoriów następują w metodach \texttt{onCreate()} (aktywności) oraz \texttt{onViewCreated()} (fragmenty). Po powrocie użytkownika z ekranu \texttt{MatchDetailsActivity} do listy spotkań lub po przełączeniu zakładek dane są ponownie odczytywane z SQLite w ramach wywołania \texttt{onResume()}, co gwarantuje natychmiastową widoczność zmienionych wyników oraz zaktualizowanej tabeli.
+    \item \textbf{Obsługa obrotu ekranu i stanu:} przy zmianie orientacji urządzenia system Android odtwarza bieżącą aktywność i jej fragmenty. Kluczowe elementy stanu widoku --- wybrany identyfikator aktywnego turnieju, aktywny filtr drużyny w terminarzu oraz wartości pól w ekranie szczegółów meczu --- są zapisywane i odtwarzane poprzez mechanizm \texttt{onSaveInstanceState(Bundle)} oraz ponowny odczyt z lokalnej bazy danych, dzięki czemu użytkownik nie traci kontekstu pracy po obróceniu telefonu.
+\end{itemize}
+
+\clearpage
+\subsection{Schemat relacyjnej bazy danych SQLite i trwałość danych}
+
+Wszystkie dane turniejowe są utrwalane lokalnie w relacyjnej bazie SQLite za pośrednictwem klasy \texttt{TournamentDbHelper} (rozszerzającej \texttt{SQLiteOpenHelper}) oraz kontraktu \texttt{DatabaseContract}, który centralizuje nazwy tabel i kolumn, eliminując ryzyko literówek w zapytaniach. Po zamknięciu aplikacji (również po jej całkowitym usunięciu z listy ostatnio używanych zadań) oraz ponownym uruchomieniu pełny stan turniejów, drużyn, terminarza i wyników zostaje odtworzony z pliku bazy na urządzeniu.
+
+Aplikacja celowo \textbf{nie korzysta z zewnętrznego API ani usług chmurowych} --- realizacja w modelu \textit{offline-first} gwarantuje zerowe opóźnienia odczytu, brak kosztów utrzymania serwera oraz niezawodne działanie na halach sportowych pozbawionych zasięgu sieci komórkowej.
+
+Model danych składa się z trzech tabel połączonych relacjami jeden-do-wielu ($1:N$): jeden turniej zawiera wiele drużyn oraz wiele meczów, natomiast każdy mecz wskazuje za pomocą kluczy obcych na drużynę gospodarzy oraz drużynę gości. Spójność referencyjną wspierają ograniczenia kluczy obcych wraz z kaskadowym usuwaniem (\texttt{ON DELETE CASCADE}) --- usunięcie turnieju automatycznie usuwa przypisane do niego drużyny i mecze, zapobiegając powstawaniu osieroconych rekordów.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{5.5cm} L@{}}
+    \toprule
+    \textbf{Tabela} & \textbf{Kluczowe kolumny} & \textbf{Reguły integralności i walidacji} \\
+    \midrule
+    \texttt{tournaments} & \texttt{\_id} (PK), \texttt{name}, \texttt{discipline}, \texttt{date}, \texttt{status} & Wymagana niepusta nazwa, dyscyplina i data w formacie \texttt{RRRR-MM-DD}; usunięcie turnieju kaskadowo czyści powiązane encje. \\
+    \addlinespace
+    \texttt{teams} & \texttt{\_id} (PK), \texttt{tournament\_id} (FK), \texttt{name} & Wymagana niepusta nazwa; unikalność nazwy drużyny w obrębie jednego turnieju (porównanie \texttt{LOWER(name)}). \\
+    \addlinespace
+    \texttt{matches} & \texttt{\_id} (PK), \texttt{tournament\_id} (FK), \texttt{home\_team\_id}, \texttt{away\_team\_id}, \texttt{match\_date\_time}, \texttt{pitch}, \texttt{status}, \texttt{home\_score}, \texttt{away\_score} & \texttt{home\_team\_id != away\_team\_id}; obie drużyny należą do tego samego turnieju; unikalność pary (\texttt{match\_date\_time}, \texttt{pitch}) w obrębie turnieju; dla statusu \texttt{PLAYED} wyniki są nieujemne ($\ge 0$). \\
+    \bottomrule
+\end{tabularx}
+\caption{Struktura tabel lokalnej bazy danych SQLite.}
+\end{table}
+
+Walidacja danych realizowana jest dwupoziomowo: warstwa prezentacji natychmiast sygnalizuje błędy przy konkretnych polach formularza, natomiast repozytoria powtarzają kluczowe sprawdzenia przed wykonaniem operacji zapisu do SQLite, chroniąc bazę przed niespójnym stanem niezależnie od źródła wywołania.
+
+\clearpage
+
+% --- SEKCJA 3 ---
+\section{Algorytm wyznaczania tabeli wyników i rozstrzyganie remisów}
+
+Za generowanie aktualnej klasyfikacji odpowiada bezstanowy moduł \texttt{StandingsCalculator}. Zamiast zapisywać statystyki drużyn bezpośrednio w bazie danych (co mogłoby prowadzić do rozbieżności przy edycji lub usuwaniu meczów), tabela jest każdorazowo przeliczana dynamicznie na podstawie aktualnej listy drużyn oraz meczów pobranych z SQLite. Gwarantuje to pełną spójność danych: każda zmiana wyniku lub cofnięcie statusu meczu ze stanu \textit{Rozegrany} na \textit{Zaplanowany} natychmiast odzwierciedla się w klasyfikacji.
+
+\subsection{Przebieg obliczeń}
+
+Proces wyznaczania tabeli przebiega w trzech jednoznacznych etapach:
+
+\begin{itemize}
+    \item \textbf{Inicjalizacja wierszy:} dla każdej drużyny zarejestrowanej w wybranym turnieju tworzony jest początkowy wpis z wyzerowanymi licznikami ($M=0$, $W=0$, $R=0$, $P=0$, $BZ=0$, $BS=0$, $RB=0$, $Pkt=0$). Dzięki temu również drużyny, które nie rozegrały jeszcze żadnego meczu, są widoczne w tabeli.
+    \item \textbf{Agregacja wyników rozegranych spotkań:} algorytm filtruje listę meczów, uwzględniając wyłącznie spotkania o statusie \textbf{Rozegrany} (\texttt{PLAYED}) posiadające poprawne, nieujemne wyniki. Mecze zaplanowane (\texttt{SCHEDULED}) są całkowicie pomijane. Dla każdego rozegranego meczu aktualizowane są statystyki gospodarza i gościa według punktacji domyślnej: Wygrana ($W$) = 3 pkt, Remis ($R$) = 1 pkt, Porażka ($P$) = 0 pkt, a różnica bramek obliczana jest jako $RB = BZ - BS$.
+    \item \textbf{Sortowanie deterministyczne:} utworzona lista wierszy porządkowana jest malejąco według kolejnych kryteriów rozstrzygania remisów, co eliminuje nieprzewidywalną kolejność przy identycznej liczbie punktów.
+\end{itemize}
+
+\subsection{Hierarchia kryteriów rozstrzygania remisów}
+
+Kolejność kryteriów sortowania przy równej liczbie punktów została zdefiniowana w następujący sposób:
+
+$$\text{Pkt (malejąco)} \rightarrow \text{RB (malejąco)} \rightarrow \text{BZ (malejąco)} \rightarrow \text{W (malejąco)} \rightarrow \text{Nazwa A--Z (rosnąco)}$$
+
+gdzie \textbf{Pkt} oznacza sumę punktów, \textbf{RB} --- różnicę bramek, \textbf{BZ} --- liczbę bramek zdobytych, a \textbf{W} --- liczbę zwycięstw. Praktyczne działanie reguły widać w turnieju testowym \textit{Puchar Śląska 2026} (Rysunek~\ref{fig:tabela}): drużyny \textbf{Piast Zabrze} oraz \textbf{FC Katowice} zgromadziły po 4 punkty, jednak wyższe miejsce zajmuje Piast Zabrze dzięki korzystniejszej różnicy bramek ($RB = +2$ wobec $RB = +1$). Z kolei nowo dodana drużyna \textbf{KS Ruda Slaska} ($0$ pkt, bilans $0:0$, $RB = 0$) plasuje się przed \textbf{Orłem Gliwice} ($0$ pkt, bilans $0:5$, $RB = -5$).
+\clearpage
+
+% --- SEKCJA 4 ---
+\section{Prezentacja interfejsu użytkownika}
+
+Interfejs użytkownika zaprojektowano zgodnie z zasadami \textit{Material Design 3}~\cite{material3} z wykorzystaniem wysokokontrastowego motywu ciemnego, który poprawia czytelność na ekranach urządzeń mobilnych i ogranicza zmęczenie wzroku. Główną nawigację stanowi pięcioelementowy pasek dolny (\texttt{BottomNavigationView}) zapewniający szybki dostęp jednym dotknięciem do modułów: \textit{Turnieje}, \textit{Drużyny}, \textit{Mecze}, \textit{Tabela} oraz \textit{Ustawienia}. Poniżej omówiono poszczególne ekrany wraz ze zrzutami z działającej aplikacji.
+
+\subsection{Ekran startowy oraz zarządzanie turniejami}
+
+Po uruchomieniu aplikacji wyświetlany jest minimalistyczny ekran powitalny z ikoną pucharu, nazwą systemu oraz przyciskiem \textit{Rozpocznij}, prowadzącym bezpośrednio do listy turniejów. Na ekranie głównym każdy turniej prezentowany jest w postaci osobnej karty zawierającej nazwę, dyscyplinę, datę rozpoczęcia oraz status (\textit{Aktywny} lub \textit{Planowany}). Z poziomu karty dostępne są akcje \textit{Edytuj} oraz \textit{Usuń}, natomiast pływający przycisk \texttt{+} w prawym dolnym rogu otwiera okno tworzenia nowego wydarzenia. Formularz edycji wstępnie wypełnia pola aktualnymi danymi wybranego turnieju i pilnuje poprawności formatu daty (\texttt{RRRR-MM-DD}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.28\textwidth]{graphic/Ekran_startowy.png}\hfill
+\includegraphics[width=0.28\textwidth]{graphic/Ekran_turnieje.png}\hfill
+\includegraphics[width=0.28\textwidth]{graphic/Ekran_turnieje_1.png}
+\caption{Ekran startowy aplikacji, lista turniejów ze statusem oraz formularz edycji turnieju.}
+\end{figure}
+\clearpage
+
+\subsection{Zarządzanie drużynami i blokada duplikatów}
+
+Zakładka \textit{Drużyny} zawiera w górnej części listę rozwijaną pozwalającą szybko przełączać aktywny turniej. Poniżej wyświetlane są karty przypisanych zespołów w porządku alfabetycznym wraz z przyciskiem usuwania. Kliknięcie przycisku \texttt{+} uruchamia okno dialogowe \textit{Nowa drużyna}, w którym wprowadza się nazwę zespołu (np. \textit{KS Ruda Slaska}). Przed zapisem do bazy SQLite weryfikowana jest niepustość pola oraz unikalność nazwy --- próba ponownego dodania istniejącej już drużyny (np. \textit{Piast Zabrze}) zostaje zablokowana z wyświetleniem komunikatu \textit{,,Taka drużyna już istnieje w tym turnieju''}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.28\textwidth]{graphic/Ekran_drużyny.png}\hfill
+\includegraphics[width=0.28\textwidth]{graphic/Ekran_turnieje_2}\hfill
+\includegraphics[width=0.28\textwidth]{graphic/Ekran_turnieje_3}
+\caption{Lista drużyn turnieju Puchar Śląska 2026, dodawanie nowej drużyny (KS Ruda Slaska) oraz blokada duplikatu nazwy (Piast Zabrze).}
+\end{figure}
+\clearpage
+
+\subsection{Terminarz meczów i filtrowanie według drużyny}
+
+Widok \textit{Mecze} prezentuje chronologiczny harmonogram spotkań wybranego turnieju. Każda karta spotkania zawiera nazwy rywalizujących zespołów, datę i godzinę rozpoczęcia, oznaczenie boiska, aktualny status (\textit{Zaplanowany} lub \textit{Rozegrany} wraz z wynikiem) oraz przycisk usunięcia. Umieszczony u góry filtr \textit{Filtruj po drużynie} pozwala zawęzić listę do spotkań konkretnego zespołu (np. wyłącznie mecze \textit{FC Katowice} --- zarówno rozegrane, jak i nadchodzące), co znacząco ułatwia organizatorom i zawodnikom sprawdzanie harmonogramu gier.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.28\textwidth]{graphic/Ekran_mecze_1}\hspace{1cm}
+\includegraphics[width=0.28\textwidth]{graphic/Ekran_mecze_2}
+\caption{Chronologiczny terminarz wszystkich meczów oraz widok przefiltrowany dla drużyny FC Katowice.}
+\end{figure}
+\clearpage
+
+\subsection{Walidacja reguł biznesowych meczów}
+
+Kluczowym elementem dbającym o poprawność harmonogramu rozgrywek jest zestaw reguł walidacyjnych uruchamianych przy tworzeniu spotkań oraz podczas zapisywania wyników. Kliknięcie karty meczu otwiera aktywność \textit{Szczegóły meczu}, w której przełącznik \textit{Mecz rozegrany} aktywuje pola wynikowe --- podanie wartości ujemnej (np. \texttt{-1}) lub pozostawienie pola pustego powoduje podświetlenie obramowania na czerwono i wyświetlenie komunikatu \textit{,,Wynik nie może być ujemny''}. Analogicznie w oknie \textit{Nowy mecz} system blokuje wybór tej samej drużyny jako gospodarza i gościa (\textit{,,Drużyna nie może grać sama ze sobą''}) oraz sprawdza w \texttt{MatchRepository}, czy wskazane boisko jest wolne w zadanym terminie (\textit{,,To boisko jest już zajęte w tym terminie''}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.28\textwidth]{graphic/Ekran_mecze_3}\hfill
+\includegraphics[width=0.28\textwidth]{graphic/Ekran_mecze_4}\hfill
+\includegraphics[width=0.28\textwidth]{graphic/Ekran_mecze_5}
+\caption{Walidacja ujemnego wyniku (-1), blokada meczu tej samej drużyny (FC Katowice vs FC Katowice) oraz wykrycie konfliktu na boisku (Boisko B o 2026-12-12 12:00).}
+\end{figure}
+\clearpage
+
+\subsection{Tabela rozgrywek, ustawienia oraz stan pusty}
+
+Ekran \textit{Tabela} przedstawia kompletne zestawienie statystyk w kolumnach: pozycja (\texttt{\#}), nazwa drużyny, liczba meczów (\texttt{M}), wygrane (\texttt{W}), remisy (\texttt{R}), porażki (\texttt{P}), stosunek bramek (\texttt{Bramki}), różnica bramek (\texttt{RB}) oraz punkty (\texttt{Pkt}). W dolnej części ekranu umieszczono czytelną legendę z obowiązującą punktacją i kolejnością kryteriów rozstrzygania remisów. Na prezentowanym zrzucie widoczne jest rozstrzygnięcie remisu między drużynami \textbf{Piast Zabrze} (4 pkt, RB +2) oraz \textbf{FC Katowice} (4 pkt, RB +1), a także uwzględnienie zespołu \textbf{KS Ruda Slaska} bez rozegranych spotkań (0:0).
+
+Zakładka \textit{Ustawienia} udostępnia przełącznik trybu ciemnego, konfigurację domyślnych zasad turnieju (dyscyplina, czas meczu w minutach, punkty za wygraną i remis), informację o wersji aplikacji (\textit{Turniej Mobilny v1.0}) oraz opcję wyczyszczenia bazy SQLite. Ponieważ operacja ta jest nieodwracalna, została zabezpieczona oknem dialogowym wymagającym świadomego potwierdzenia. Po usunięciu danych aplikacja wyświetla przyjazny komunikat stanu pustego (\textit{,,Brak turniejów. Kliknij +, aby utworzyć pierwszy.''}), prowadząc użytkownika do kolejnej akcji.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.28\textwidth]{graphic/Ekran_Tabela_1}\hfill
+\includegraphics[width=0.28\textwidth]{graphic/Ekran_Ustawienia_1}\hfill
+\includegraphics[width=0.28\textwidth]{graphic/Ekran_Ustawienia_2}
+\caption{Tabela wyników z rozstrzygnięciem remisu punktowego przez RB, okno potwierdzenia czyszczenia bazy SQLite oraz pusty stan listy turniejów.}
+\label{fig:tabela}
+\end{figure}
+\clearpage
+
+\subsection{Obsługa obrotu ekranu (orientacja pozioma)}
+
+W celu zapewnienia wysokiej ergonomii na różnych urządzeniach mobilnych przetestowano i dostosowano wszystkie główne widoki do pracy w orientacji poziomej (\textit{landscape}). Jak pokazują poniższe zrzuty ekranu, układ kart turniejów, list drużyn, terminarza oraz kolumn tabeli skaluje się płynnie do większej szerokości ekranu bez ucinania tekstu, zachowując przy tym aktywnie wybrany turniej, filtry oraz pełną przewijalność list.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{graphic/Obrot_1}\hfill
+\includegraphics[width=0.48\textwidth]{graphic/Obrot_2}\\[6pt]
+\includegraphics[width=0.48\textwidth]{graphic/Obrot_3}\hfill
+\includegraphics[width=0.48\textwidth]{graphic/Obrot_4}
+\caption{Ekrany Turnieje, Drużyny, Mecze oraz Tabela w orientacji poziomej.}
+\end{figure}
+\clearpage
+
+% --- SEKCJA 5 ---
+\section{Protokół testów i weryfikacja jakości}
+
+Poprawność działania aplikacji została zweryfikowana dwutorowo. Po pierwsze przeprowadzono serię testów manualnych typu czarnej skrzynki (\textit{black-box}) bezpośrednio na urządzeniu docelowym, sprawdzając pełne ścieżki użytkownika, obsługę błędów, trwałość danych oraz zmianę orientacji ekranu. Po drugie zaimplementowano zestaw automatycznych testów jednostkowych JUnit~\cite{junit} weryfikujących logikę obliczania tabeli wyników w izolacji od warstwy UI i bazy danych.
+
+\subsection{Scenariusze testów manualnych}
+
+Scenariusze testowe dobrano tak, aby w pełni pokryły wymagane przypadki obronne: standardowy przepływ pracy organizatora (tworzenie turnieju, rejestracja min. 4 drużyn, zaplanowanie min. 6 meczów, wprowadzanie i poprawa wyników, filtrowanie, analiza tabeli), przypadki negatywne (duplikaty nazw, mecze tej samej drużyny, kolizje boiskowe, ujemne wyniki) oraz trwałość danych i obsługę obrotu ekranu. Wszystkie jedenaście scenariuszy zakończyło się wynikiem pozytywnym.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l L L l@{}}
+    \toprule
+    \textbf{ID} & \textbf{Scenariusz testowy} & \textbf{Oczekiwany rezultat} & \textbf{Status} \\
+    \midrule
+    T1 & Utworzenie i edycja turnieju, dodanie min. 4 drużyn oraz zaplanowanie min. 6 meczów & Wszystkie dane zapisane w SQLite i wyświetlone chronologicznie bez błędów. & \textbf{ZALICZONY} \\
+    T2 & Próba dodania drużyny o nazwie już istniejącej w turnieju & Wyświetlenie komunikatu błędu i blokada zapisu duplikatu. & \textbf{ZALICZONY} \\
+    T3 & Próba utworzenia meczu tej samej drużyny ze sobą & Komunikat ,,Drużyna nie może grać sama ze sobą'', brak zapisu. & \textbf{ZALICZONY} \\
+    T4 & Próba zaplanowania meczu na zajętym boisku w tym samym czasie & Komunikat ,,To boisko jest już zajęte w tym terminie'', brak zapisu. & \textbf{ZALICZONY} \\
+    T5 & Próba zapisu ujemnego wyniku w szczegółach meczu & Komunikat ,,Wynik nie może być ujemny'' przy obu polach. & \textbf{ZALICZONY} \\
+    T6 & Filtrowanie terminarza według wybranej drużyny & Wyświetlenie wyłącznie meczów z udziałem wybranej drużyny. & \textbf{ZALICZONY} \\
+    T7 & Wyznaczenie tabeli przy remisie punktowym dwóch drużyn & Poprawne uszeregowanie wg kryterium RB (+2 przed +1). & \textbf{ZALICZONY} \\
+    T8 & Obrót ekranu na ekranach Turnieje, Drużyny, Mecze i Tabela & Zachowanie wybranego turnieju, filtra i czytelny układ w poziomie. & \textbf{ZALICZONY} \\
+    T9 & Wyczyszczenie lokalnej bazy SQLite z poziomu Ustawień & Okno potwierdzenia, usunięcie rekordów, pusty stan listy. & \textbf{ZALICZONY} \\
+    T10 & Wpisanie wyniku meczu, sprawdzenie tabeli, a następnie korekta wyniku & Natychmiastowe przeliczenie punktów i bilansu bramkowego po obu zapisach. & \textbf{ZALICZONY} \\
+    T11 & Zamknięcie aplikacji (usunięcie z pamięci) i jej ponowne uruchomienie & Pełne zachowanie turniejów, drużyn, terminarza oraz tabeli w SQLite. & \textbf{ZALICZONY} \\
+    \bottomrule
+\end{tabularx}
+\caption{Zestawienie wyników testów manualnych aplikacji.}
+\end{table}
+\clearpage
+
+\subsection{Testy jednostkowe JUnit}
+
+W celu zapewnienia wysokiej niezawodności kluczowej logiki biznesowej moduł \texttt{StandingsCalculator} został wydzielony do warstwy domenowej jako czysta klasa języka Kotlin, całkowicie niezależna od komponentów systemu Android (takich jak \texttt{Context}, \texttt{Activity} czy \texttt{SQLiteDatabase}). Dzięki takiej izolacji weryfikacja algorytmu odbywa się za pomocą lokalnych testów jednostkowych \textbf{JUnit}~\cite{junit} uruchamianych bezpośrednio na maszynie wirtualnej JVM --- bez konieczności uruchamiania emulatora lub fizycznego urządzenia mobilnego. Zapewnia to błyskawiczny czas wykonania oraz natychmiastową ochronę przed regresją przy każdej modyfikacji zasad punktacji lub sortowania.
+
+Każdy test w klasie \texttt{com.example.\allowbreak turniejmobilny.\allowbreak domain.\allowbreak StandingsCalculatorTest} został zaprojektowany zgodnie ze standardowym wzorcem \textbf{AAA (\textit{Arrange--Act--Assert})}:
+\begin{itemize}
+    \item \textbf{Arrange (przygotowanie):} utworzenie w pamięci deterministycznego zestawu obiektów drużyn oraz listy meczów o zdefiniowanych statusach i wynikach.
+    \item \textbf{Act (wykonanie):} wywołanie metody obliczającej klasyfikację w klasie \texttt{StandingsCalculator}.
+    \item \textbf{Assert (weryfikacja):} porównanie zwróconej kolejności drużyn, liczby punktów, bilansu bramkowego oraz liczników spotkań z wartościami oczekiwanymi za pomocą asercji JUnit.
+\end{itemize}
+
+Zestaw obejmuje 6 niezależnych przypadków testowych pokrywających standardowe działanie algorytmu oraz kluczowe przypadki brzegowe:
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{3.8cm} L l@{}}
+    \toprule
+    \textbf{ID} & \textbf{Obszar weryfikacji} & \textbf{Zakres sprawdzanej logiki} & \textbf{Status} \\
+    \midrule
+    JT1 & Punktacja i statystyki podstawowe & Poprawne naliczanie punktów ($W=3$, $R=1$, $P=0$), liczby rozegranych meczów ($M$), bramek zdobytych ($BZ$), straconych ($BS$) oraz różnicy bramek ($RB$). & \textbf{ZALICZONY} \\
+    \addlinespace
+    JT2 & Pomijanie meczów zaplanowanych & Weryfikacja, czy mecze ze statusem \texttt{SCHEDULED} (lub bez uzupełnionego wyniku) są ignorowane i nie wpływają na dorobek żadnej z drużyn. & \textbf{ZALICZONY} \\
+    \addlinespace
+    JT3 & Drużyny bez rozegranych spotkań & Sprawdzenie, czy wszystkie zarejestrowane drużyny turnieju pojawiają się w tabeli z wyzerowanymi statystykami, nawet przy pustej liście rozegranych meczów. & \textbf{ZALICZONY} \\
+    \addlinespace
+    JT4 & Remis punktowy --- kryteria bramkowe & Weryfikacja poprawnego uszeregowania zespołów z równą liczbą punktów na podstawie wyższej różnicy bramek ($RB$), a przy równym $RB$ --- większej liczby bramek zdobytych ($BZ$). & \textbf{ZALICZONY} \\
+    \addlinespace
+    JT5 & Remis punktowy --- wygrane i kolejność A--Z & Sprawdzenie pełnego łańcucha rozstrzygania remisów ($Pkt \rightarrow RB \rightarrow BZ \rightarrow W \rightarrow \text{A--Z}$) zapewniającego deterministyczną kolejność przy identycznym bilansie bramkowym. & \textbf{ZALICZONY} \\
+    \addlinespace
+    JT6 & Korekta wyników i ponowne przeliczenie & Weryfikacja spójności tabeli po zmianie wyniku wcześniej rozegranego meczu lub cofnięciu jego statusu na \textit{Zaplanowany} (brak efektów ubocznych między wywołaniami). & \textbf{ZALICZONY} \\
+    \bottomrule
+\end{tabularx}
+\caption{Zestawienie przypadków testowych JUnit w klasie StandingsCalculatorTest.}
+\end{table}
+\clearpage
+
+Testy zostały uruchomione w środowisku Android Studio z wykorzystaniem zadania Gradle \texttt{:app:\allowbreak testDebugUnitTest}. Jak przedstawiono na poniższym zrzucie ekranu, wszystkie \textbf{6 z 6 testów} zakończyło się pełnym powodzeniem w czasie \textbf{2 s 346 ms} (status \texttt{BUILD SUCCESSFUL}, 28 zadań Gradle, w tym 8 wykonanych i 20 wykorzystanych z pamięci podręcznej). Potwierdza to poprawność i stabilność algorytmu wyznaczania tabeli wyników.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{graphic/Testy_1}
+\caption{Wynik uruchomienia testów jednostkowych StandingsCalculatorTest --- 6/6 testów zaliczonych (BUILD SUCCESSFUL).}
+\end{figure}
+
+\clearpage
+
+% --- SEKCJA 6 ---
+\section{Porównanie z inspiracją Tournify i innymi rozwiązaniami}
+
+Na rynku dostępnych jest wiele narzędzi wspomagających organizację rozgrywek sportowych, jednak zdecydowana większość z nich projektowana jest jako rozbudowane platformy webowe typu SaaS. Wymagają one stałego dostępu do Internetu, rejestracji konta organizatora oraz często ograniczają liczbę drużyn lub meczów w darmowym planie. W poniższej tabeli zestawiono aplikację \textbf{Turniej Mobilny} z główną inspiracją funkcjonalną \textbf{Tournify}~\cite{tournify} oraz popularnym systemem \textbf{Challonge}~\cite{challonge}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm} L L L@{}}
+    \toprule
+    \textbf{Kryterium} & \textbf{Turniej Mobilny} & \textbf{Tournify~\cite{tournify}} & \textbf{Challonge~\cite{challonge}} \\
+    \midrule
+    \textbf{Praca offline} & Pełna (lokalna baza SQLite) & Ograniczona / wymaga sieci & Wymaga dostępu do sieci \\
+    \addlinespace
+    \textbf{Konto i logowanie} & Niewymagane & Wymagane dla organizatora & Wymagane \\
+    \addlinespace
+    \textbf{Koszt i reklamy} & Całkowicie darmowa, brak reklam & Model freemium (płatne plany dla większych turniejów) & Model freemium, reklamy w wersji darmowej \\
+    \addlinespace
+    \textbf{Wykrywanie kolizji boisk} & Wbudowana walidacja terminu i boiska & Dostępne w harmonogramie & Brak dedykowanej kontroli boisk \\
+    \addlinespace
+    \textbf{Automatyczna tabela} & Tak (Pkt $\rightarrow$ RB $\rightarrow$ BZ $\rightarrow$ W $\rightarrow$ A--Z) & Tak (rozbudowane reguły) & Tak (faza grupowa i pucharowa) \\
+    \addlinespace
+    \textbf{Zastosowanie} & Szybka obsługa lokalnych, szkolnych i amatorskich turniejów & Duże turnieje z publikacją wyników na żywo & Rozgrywki ligowe i e-sportowe online \\
+    \bottomrule
+\end{tabularx}
+\caption{Porównanie aplikacji Turniej Mobilny z wybranymi systemami turniejowymi.}
+\end{table}
+
+Analiza porównawcza pokazuje wyraźny kompromis architektoniczny. Rozwiązania takie jak \textit{Tournify} czy \textit{Challonge} sprawdzają się lepiej przy dużych, wielodniowych wydarzeniach wymagających publicznego podglądu wyników w przeglądarce dla setek kibiców. Natomiast w warunkach szkolnych, na zamkniętych halach sportowych o słabym zasięgu sieci oraz podczas jednodniowych turniejów lokalnych kluczową przewagą aplikacji \textbf{Turniej Mobilny} jest pełna niezależność od połączenia z Internetem, brak bariery rejestracji, brak reklam oraz wbudowana kontrola kolizji boiskowych działająca natychmiastowo na urządzeniu organizatora.
+\clearpage
+
+% --- SEKCJA 7 ---
+\section{Instrukcja budowania i uruchamiania}
+
+Poniżej przedstawiono wymagania środowiskowe oraz kroki niezbędne do skompilowania projektu, uruchomienia testów jednostkowych oraz instalacji aplikacji na urządzeniu z systemem Android lub emulatorze.
+
+\subsection{Wymagania środowiskowe}
+
+\begin{itemize}
+    \item \textbf{IDE:} Android Studio (wersja obsługująca Gradle i język Kotlin).
+    \item \textbf{Środowisko Java:} JDK 17 (domyślnie dołączone w Android Studio).
+    \item \textbf{Android SDK:} zainstalowana platforma SDK zgodna z konfiguracją w pliku \texttt{app/build.gradle.kts} oraz skonfigurowany emulator AVD lub fizyczne urządzenie z włączonym debugowaniem USB.
+\end{itemize}
+
+\subsection{Uruchomienie w Android Studio}
+
+\begin{enumerate}
+    \item Sklonuj repozytorium projektu (lub rozpakuj dostarczone archiwum projektu Android).
+    \item Otwórz katalog główny projektu w \textbf{Android Studio} (\textit{File $\rightarrow$ Open}) i poczekaj na zakończenie synchronizacji Gradle (\textit{Gradle Sync}).
+    \item Wybierz urządzenie docelowe (emulator AVD lub podłączony telefon) i uruchom aplikację przyciskiem \textbf{Run 'app'} (skrót \texttt{Shift+F10}).
+\end{enumerate}
+
+\subsection{Budowanie APK i uruchamianie testów z wiersza poleceń}
+
+Wszystkie operacje można również wykonać bezpośrednio z terminala w katalogu głównym projektu przy użyciu dostarczonego wrappera Gradle:
+
+\begin{itemize}
+    \item \textbf{Uruchomienie testów jednostkowych JUnit:}
+    \begin{quote}
+        \texttt{./gradlew testDebugUnitTest} \quad (Windows: \texttt{gradlew.bat testDebugUnitTest})
+    \end{quote}
+    \item \textbf{Zbudowanie pakietu instalacyjnego APK (wersja debug):}
+    \begin{quote}
+        \texttt{./gradlew assembleDebug} \quad (Windows: \texttt{gradlew.bat assembleDebug})
+    \end{quote}
+    Gotowy plik instalacyjny generowany jest w ścieżce \texttt{app/build/outputs/apk/debug/app-debug.apk}.
+\end{itemize}
+
+\clearpage
+
+% --- SEKCJA 8 ---
+\section{Podsumowanie, ograniczenia i podział pracy}
+
+Projekt \textbf{Turniej Mobilny v1.0} realizuje wszystkie założenia funkcjonalne i jakościowe postawione przed mobilną aplikacją do obsługi rozgrywek sportowych. Zastosowanie warstwowej architektury oraz lokalnej bazy danych SQLite z więzami integralności gwarantuje pełną niezależność od dostępu do sieci i spójność przechowywanych danych. Rozbudowana walidacja na poziomie formularzy oraz repozytoriów skutecznie eliminuje typowe błędy organizacyjne --- duplikaty drużyn, mecze tej samej drużyny ze sobą, nakładające się terminy na tym samym boisku oraz niepoprawne wyniki. Przejrzysty interfejs \textit{Material Design 3}, wsparcie dla orientacji poziomej oraz w pełni zaliczone testy manualne i jednostkowe potwierdzają gotowość aplikacji do praktycznego użycia.
+
+\subsection{Znane ograniczenia projektu}
+
+Z uwagi na przyjęcie modelu lokalnego (\textit{offline-first}) oraz realizację w ramach zakresu podstawowego aplikacja posiada następujące świadome ograniczenia:
+
+\begin{itemize}
+    \item \textbf{Praca na jednym urządzeniu:} brak synchronizacji w chmurze oraz publicznego podglądu wyników w czasie rzeczywistym dla kibiców --- wszystkie dane przechowywane są wyłącznie w lokalnej bazie SQLite na urządzeniu organizatora.
+    \item \textbf{Ręczne układanie terminarza:} mecze dodawane są ręcznie z kontrolą konfliktów boiskowych; aplikacja w wersji 1.0 nie posiada jeszcze automatycznego generatora par (\textit{round-robin}) ani fazy pucharowej.
+    \item \textbf{Ograniczona edycja wybranych pól:} po utworzeniu drużyny możliwa jest jej usunięcie i ponowne dodanie, natomiast bezpośrednia edycja nazwy drużyny lub przeniesienie terminu zapisanego meczu zaplanowane zostały jako rozszerzenie kolejnych wersji.
+    \item \textbf{Brak eksportu plików:} wyniki i tabela prezentowane są bezpośrednio w aplikacji, bez funkcji eksportu do PDF/CSV ani kopii zapasowej JSON.
+\end{itemize}
+
+\subsection{Możliwe kierunki dalszego rozwoju}
+
+Modularna budowa aplikacji ułatwia jej dalszą rozbudowę w kolejnych wersjach o funkcje zwiększające automatyzację pracy organizatora:
+
+\begin{itemize}
+    \item \textbf{Generator terminarza:} automatyczne rozlosowywanie par w systemie ,,każdy z każdym'' (\textit{round-robin}) oraz obsługa fazy pucharowej (drabinki turniejowej).
+    \item \textbf{Eksport i udostępnianie wyników:} generowanie gotowego raportu z tabelą i harmonogramem do pliku PDF lub CSV w celu szybkiego wydruku albo przesłania uczestnikom.
+    \item \textbf{Kopia zapasowa danych:} możliwość eksportu i importu lokalnej bazy turniejowej (np. w formacie JSON), umożliwiająca przeniesienie rozgrywek na inne urządzenie.
+    \item \textbf{Rozszerzona edycja encji:} dodanie bezpośredniej edycji nazwy zapisanej drużyny oraz parametrów zaplanowanego meczu (terminu i boiska) z zachowaniem istniejącej walidacji konfliktów.
+\end{itemize}
+
+\subsection{Podział pracy}
+
+Projekt został zrealizowany \textbf{samodzielnie} przez autora (\textbf{Patryk Mańka} --- 100\% zakresu prac), obejmując analizę wymagań, zaprojektowanie modelu bazy danych SQLite i architektury warstwowej, implementację aplikacji w języku Kotlin, opracowanie interfejsu Material 3, przeprowadzenie testów jednostkowych JUnit oraz testów manualnych, a także przygotowanie dokumentacji technicznej (przy wsparciu konsultacyjnym narzędzia Google Gemini~\cite{gemini}).
+
+\clearpage
+\section{Bibliografia}
+\begin{thebibliography}{9}
+
+\bibitem{android}
+Google LLC, \textit{Android Developers --- Dokumentacja platformy Android (Activity, Fragment, cykl życia, SQLiteOpenHelper)},
+\url{https://developer.android.com}
+
+\bibitem{kotlin}
+JetBrains s.r.o., \textit{Kotlin Programming Language --- Dokumentacja języka Kotlin},
+\url{https://kotlinlang.org}
+
+\bibitem{material3}
+Google LLC, \textit{Material Design 3 --- Wytyczne projektowania interfejsów użytkownika},
+\url{https://m3.material.io}
+
+\bibitem{sqlite}
+SQLite Consortium, \textit{SQLite --- Dokumentacja relacyjnego silnika baz danych},
+\url{https://www.sqlite.org}
+
+\bibitem{junit}
+JUnit Team, \textit{JUnit --- Framework do testów jednostkowych w środowisku JVM},
+\url{https://junit.org}
+
+\bibitem{tournify}
+Tournify, \textit{Tournify --- Platforma do organizacji turniejów sportowych (inspiracja funkcjonalna)},
+\url{https://www.tournifyapp.com}
+
+\bibitem{challonge}
+Challonge, \textit{Challonge --- System zarządzania drabinkami i rozgrywkami turniejowymi},
+\url{https://challonge.com}
+
+\bibitem{gemini}
+Google LLC, \textit{Google Gemini --- wsparcie merytoryczne w zakresie konsultacji architektonicznych, analizy kodu oraz redakcji dokumentacji technicznej (dostęp: grudzień 2026)},
+\url{https://gemini.google.com}
+
+\end{thebibliography}
+
+\end{document}
